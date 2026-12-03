@@ -1,10 +1,12 @@
 import type { FormatSpec } from '../formats';
-import { frameLayout, softInfo, type Framing, type Mode } from '../geometry';
+import { frameLayout, freeAxis, softInfo, type Framing, type Mode } from '../geometry';
 import type { LoadedPhoto } from '../load';
 import { drawFrame } from '../render';
+import { attachDrag, touchActionFor } from './drag';
 
 export interface CardCallbacks {
   onModeChange(mode: Mode): void;
+  onDrag(dxCss: number, dyCss: number): void;
 }
 
 export interface CardHandle {
@@ -63,6 +65,14 @@ export function createCard(format: FormatSpec, callbacks: CardCallbacks): CardHa
   previewWrap.append(canvas);
   element.append(previewWrap);
 
+  const dragHint = el('p', 'card-hint', 'Drag the picture to adjust');
+  dragHint.hidden = true;
+  element.append(dragHint);
+  let dragEnabled = false;
+  if (ownFraming) attachDrag(canvas, (dx, dy) => {
+    if (dragEnabled) callbacks.onDrag(dx, dy);
+  });
+
   const warning = el('div', 'warning');
   warning.hidden = true;
   const warningText = el(
@@ -99,6 +109,11 @@ export function createCard(format: FormatSpec, callbacks: CardCallbacks): CardHa
   function update(photo: LoadedPhoto, framing: Framing): void {
     last = { photo, framing };
     for (const [mode, button] of modeButtons) button.setAttribute('aria-pressed', String(mode === framing.mode));
+    const axis = ownFraming ? freeAxis(photo.original, framing.crop) : null;
+    dragEnabled = framing.mode === 'crop' && axis !== null;
+    canvas.style.touchAction = touchActionFor(axis, framing.mode);
+    canvas.classList.toggle('draggable', dragEnabled);
+    dragHint.hidden = !dragEnabled;
     const soft = softInfo(photo.original, format, framing);
     warning.hidden = !soft.soft;
     warningNumbers.textContent = `Photo area: ${soft.sourceWidth} px wide · needs about ${soft.neededWidth}`;

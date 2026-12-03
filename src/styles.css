@@ -126,3 +126,8 @@ button:disabled { opacity: 0.6; cursor: default; }
   .desktop-only { display: initial; }
   .cards { grid-template-columns: repeat(3, minmax(0, 1fr)); align-items: start; }
 }
+
+/* Drag */
+.preview canvas.draggable { cursor: grab; }
+.preview canvas.draggable.dragging { cursor: grabbing; }
+.card-hint { color: var(--muted); font-size: 0.88rem; margin-top: -4px; }

@@ -1,6 +1,6 @@
 import { inject } from '@vercel/analytics';
 import { FORMATS, aspect, getFormat, type FormatId, type OwnFramingId } from './formats';
-import { cropFromSuggestion, framingFor, type Framings, type Mode } from './geometry';
+import { cropFromSuggestion, dragCrop, framingFor, type Framings, type Mode } from './geometry';
 import { loadPhoto, releasePhoto, UnsupportedImageError, type LoadedPhoto } from './load';
 import { suggestCrop } from './smart';
 import { createCard, type CardHandle } from './ui/card';
@@ -30,6 +30,7 @@ const cards = new Map<FormatId, CardHandle>();
 for (const format of FORMATS) {
   const card = createCard(format, {
     onModeChange: (mode) => setMode(format.framingFrom, mode),
+    onDrag: (dx, dy) => drag(format.framingFrom, card.canvas, dx, dy),
   });
   cards.set(format.id, card);
   cardsContainer.append(card.element);
@@ -48,6 +49,23 @@ function setMode(id: OwnFramingId, mode: Mode): void {
   if (!framings) return;
   framings[id] = { ...framings[id], mode };
   refresh(id);
+}
+
+const pendingRedraw = new Set<OwnFramingId>();
+
+/** Moves the crop so the picture follows the finger, redrawing at most once per frame. */
+function drag(id: OwnFramingId, canvas: HTMLCanvasElement, dxCss: number, dyCss: number): void {
+  if (!photo || !framings || framings[id].mode !== 'crop' || !canvas.clientWidth) return;
+  const framing = framings[id];
+  const k = framing.crop.width / canvas.clientWidth; // original px per CSS px
+  framings[id] = { ...framing, crop: dragCrop(photo.original, framing.crop, -dxCss * k, -dyCss * k) };
+  if (pendingRedraw.size === 0) {
+    requestAnimationFrame(() => {
+      for (const pending of pendingRedraw) refresh(pending);
+      pendingRedraw.clear();
+    });
+  }
+  pendingRedraw.add(id);
 }
 
 function showError(message: string | null): void {
