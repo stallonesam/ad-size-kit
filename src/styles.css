@@ -117,8 +117,22 @@ button:disabled { opacity: 0.6; cursor: default; }
 .actions:empty { display: none; }
 
 /* Checklist and footer */
-.checklist:empty { display: none; }
-.site-footer:empty { display: none; }
+.checklist {
+  margin-top: 24px;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  padding: 14px;
+}
+.checklist h2 { font-size: 1.05rem; margin-bottom: 6px; }
+.checklist ul { list-style: none; margin: 0; padding: 0; }
+.checklist label { display: flex; gap: 10px; align-items: flex-start; padding: 8px 0; cursor: pointer; }
+.checklist input { flex: none; width: 20px; height: 20px; margin: 1px 0 0; accent-color: var(--accent); }
+.checklist li + li { border-top: 1px solid var(--line); }
+
+.site-footer { margin-top: 24px; padding: 16px 0 8px; color: var(--muted); font-size: 0.9rem; display: grid; gap: 6px; }
+.site-footer a { color: var(--accent); }
+.sources { margin: 0; padding-left: 1.2em; }
 
 .desktop-only { display: none; }
 

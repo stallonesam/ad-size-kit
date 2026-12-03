@@ -33,10 +33,28 @@
         <div id="cards" class="cards"></div>
       </section>
 
-      <section id="checklist" class="checklist"></section>
+      <section id="checklist" class="checklist" aria-labelledby="checklist-title">
+        <h2 id="checklist-title">Before you launch</h2>
+        <ul>
+          <li><label><input type="checkbox" autocomplete="off" /> The product and offer are fully visible in both Meta sizes.</label></li>
+          <li><label><input type="checkbox" autocomplete="off" /> On 9:16, nothing important is in the shaded areas.</label></li>
+          <li><label><input type="checkbox" autocomplete="off" /> No "may look soft" warnings, or you've accepted them.</label></li>
+          <li><label><input type="checkbox" autocomplete="off" /> In Ads Manager, the 4:5 file is on Feed placements and the 9:16 file on Stories and Reels.</label></li>
+          <li><label><input type="checkbox" autocomplete="off" /> Review Advantage+ creative enhancements in Ads Manager. They can crop, expand or add to your image; turn off any you don't want.</label></li>
+          <li><label><input type="checkbox" autocomplete="off" /> Preview the ad on your own phone before publishing.</label></li>
+        </ul>
+      </section>
     </main>
 
-    <footer class="site-footer"></footer>
+    <footer class="site-footer">
+      <p class="footer-title">Sizes from Meta's Ads Guide:</p>
+      <ul id="sources" class="sources"></ul>
+      <p id="last-checked"></p>
+      <p>Not affiliated with Meta.</p>
+      <p>Free, no signup, no watermark.</p>
+      <p>Made by <a href="https://myplaybookclub.com" target="_blank" rel="noopener">MyPlaybookClub</a></p>
+      <p>We count page visits with Vercel Web Analytics (no cookies). Your photos are never sent anywhere.</p>
+    </footer>
 
     <script type="module" src="/src/main.ts"></script>
   </body>

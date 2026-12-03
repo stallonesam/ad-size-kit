@@ -1,5 +1,5 @@
 import { inject } from '@vercel/analytics';
-import { FORMATS, aspect, getFormat, type FormatId, type FormatSpec, type OwnFramingId } from './formats';
+import { FORMATS, LAST_CHECKED, SOURCES, aspect, getFormat, type FormatId, type FormatSpec, type OwnFramingId } from './formats';
 import { downloadBlob, renderBlob, shareBlob, zipFiles } from './export';
 import { cropFromSuggestion, dragCrop, framingFor, type Framings, type Mode } from './geometry';
 import { loadPhoto, releasePhoto, UnsupportedImageError, type LoadedPhoto } from './load';
@@ -34,6 +34,19 @@ let framings: Framings | null = null;
 let loadToken = 0;
 /** A file kept after the browser refused to share it, ready for the next tap. */
 const keptForShare = new Map<FormatId, Blob>();
+
+const sourcesList = byId<HTMLUListElement>('sources');
+for (const source of SOURCES) {
+  const link = document.createElement('a');
+  link.href = source.url;
+  link.target = '_blank';
+  link.rel = 'noopener';
+  link.textContent = source.label;
+  const item = document.createElement('li');
+  item.append(link);
+  sourcesList.append(item);
+}
+byId<HTMLElement>('last-checked').textContent = `Last checked: ${LAST_CHECKED}`;
 
 const cards = new Map<FormatId, CardHandle>();
 for (const format of FORMATS) {
