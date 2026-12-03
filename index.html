@@ -3,9 +3,40 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="description" content="Turn one product photo into Meta Feed (4:5), Stories & Reels (9:16) and WhatsApp Status images. Free, no signup, and your photos never leave your device." />
     <title>Ad Size Kit: free Meta ad image resizer</title>
+    <link rel="stylesheet" href="/src/styles.css" />
   </head>
   <body>
+    <header class="site-header">
+      <h1>Ad Size Kit</h1>
+      <p class="tagline">Free image sizes for Meta ads and WhatsApp Status</p>
+      <p class="privacy">Your photos never leave this device.</p>
+    </header>
+
+    <main>
+      <section id="picker" class="picker" aria-label="Choose a photo">
+        <label class="pick-button">
+          Choose a photo
+          <input type="file" id="file" accept="image/jpeg,image/png,image/webp" hidden />
+        </label>
+        <p class="drop-hint desktop-only">or drop it here</p>
+        <p id="status" class="status" role="status"></p>
+        <p id="error" class="error" role="alert" hidden></p>
+      </section>
+
+      <section id="results" class="results" aria-label="Your images" hidden>
+        <div class="toolbar">
+          <button type="button" id="another" class="secondary">Choose another photo</button>
+        </div>
+        <div id="cards" class="cards"></div>
+      </section>
+
+      <section id="checklist" class="checklist"></section>
+    </main>
+
+    <footer class="site-footer"></footer>
+
     <script type="module" src="/src/main.ts"></script>
   </body>
 </html>

@@ -2,7 +2,7 @@ import { describe, expect, test } from 'vitest';
 import { getFormat, type Rect, type Size } from '../src/formats';
 import {
   largestCrop, cropFromSuggestion, dragCrop, freeAxis, safeRect, frameLayout,
-  framingFor, softInfo, exportScale, type Framings, type Layout,
+  framingFor, softInfo, exportScale, halvingSteps, type Framings, type Layout,
 } from '../src/geometry';
 
 const close = (a: Rect, e: Rect) => {
@@ -121,4 +121,20 @@ describe('exportScale', () => {
     expect(s).toBeCloseTo(Math.sqrt(16e6 / 48e6), 6);
     expect(16000 * 3000 * s * s).toBeLessThanOrEqual(16e6 + 1);
   });
+});
+
+describe('halvingSteps', () => {
+  // Canvas drawImage samples instead of averaging when shrinking more than 2×,
+  // so big reductions go through halves first.
+  test('halves until the last draw shrinks by less than 2×', () =>
+    expect(halvingSteps({ width: 2100, height: 100 }, { width: 300, height: 14 })).toEqual([
+      { width: 1050, height: 50 },
+      { width: 525, height: 25 },
+    ]));
+  test('exactly 2× is one halving step', () =>
+    expect(halvingSteps({ width: 2000, height: 1000 }, { width: 1000, height: 500 })).toEqual([{ width: 1000, height: 500 }]));
+  test('no steps when shrinking by less than 2×', () =>
+    expect(halvingSteps({ width: 1500, height: 1000 }, { width: 1000, height: 667 })).toEqual([]));
+  test('no steps when enlarging', () =>
+    expect(halvingSteps({ width: 600, height: 600 }, { width: 1267, height: 1267 })).toEqual([]));
 });

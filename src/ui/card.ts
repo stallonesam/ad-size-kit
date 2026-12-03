@@ -1,0 +1,111 @@
+import type { FormatSpec } from '../formats';
+import { frameLayout, softInfo, type Framing, type Mode } from '../geometry';
+import type { LoadedPhoto } from '../load';
+import { drawFrame } from '../render';
+
+export interface CardCallbacks {
+  onModeChange(mode: Mode): void;
+}
+
+export interface CardHandle {
+  element: HTMLElement;
+  previewWrap: HTMLElement;
+  canvas: HTMLCanvasElement;
+  update(photo: LoadedPhoto, framing: Framing): void;
+}
+
+const MAX_PREVIEW_DPR = 2;
+
+export function el<K extends keyof HTMLElementTagNameMap>(
+  tag: K,
+  className?: string,
+  text?: string,
+): HTMLElementTagNameMap[K] {
+  const node = document.createElement(tag);
+  if (className) node.className = className;
+  if (text) node.textContent = text;
+  return node;
+}
+
+export function createCard(format: FormatSpec, callbacks: CardCallbacks): CardHandle {
+  const ownFraming = format.framingFrom === format.id;
+  const element = el('article', `card card-${format.id}`);
+
+  const head = el('header', 'card-head');
+  head.append(
+    el('h2', undefined, format.label),
+    el('p', 'card-size', `${format.output.width} × ${format.output.height} px`),
+  );
+  element.append(head);
+
+  const modeButtons = new Map<Mode, HTMLButtonElement>();
+  if (ownFraming) {
+    const switcher = el('div', 'segmented');
+    switcher.setAttribute('role', 'group');
+    switcher.setAttribute('aria-label', 'Framing');
+    for (const [mode, label] of [['crop', 'Crop'], ['fit', 'Fit']] as const) {
+      const button = el('button', undefined, label);
+      button.type = 'button';
+      button.addEventListener('click', () => callbacks.onModeChange(mode));
+      modeButtons.set(mode, button);
+      switcher.append(button);
+    }
+    element.append(switcher);
+  } else {
+    element.append(el('p', 'card-note', 'Same framing as Stories & Reels'));
+  }
+
+  const previewWrap = el('div', 'preview');
+  previewWrap.style.aspectRatio = `${format.ratio[0]} / ${format.ratio[1]}`;
+  const canvas = el('canvas');
+  canvas.setAttribute('role', 'img');
+  canvas.setAttribute('aria-label', `${format.label} preview`);
+  previewWrap.append(canvas);
+  element.append(previewWrap);
+
+  const warning = el('div', 'warning');
+  warning.hidden = true;
+  const warningText = el(
+    'p',
+    undefined,
+    'This photo is small for this size and may look soft on phones. Use a larger original if you have one.',
+  );
+  const warningNumbers = el('p', 'warning-numbers');
+  warning.append(warningText, warningNumbers);
+  element.append(warning);
+
+  element.append(el('div', 'actions'));
+
+  let last: { photo: LoadedPhoto; framing: Framing } | null = null;
+
+  function draw(): void {
+    if (!last) return;
+    const { photo, framing } = last;
+    const cssWidth = previewWrap.clientWidth;
+    if (!cssWidth) return; // not laid out yet; the ResizeObserver will call back
+    const dpr = Math.min(window.devicePixelRatio || 1, MAX_PREVIEW_DPR);
+    const width = Math.round(cssWidth * dpr);
+    const height = Math.round((width * format.ratio[1]) / format.ratio[0]);
+    if (canvas.width !== width || canvas.height !== height) {
+      canvas.width = width;
+      canvas.height = height;
+    }
+    const ctx = canvas.getContext('2d');
+    if (!ctx) return;
+    ctx.clearRect(0, 0, width, height);
+    drawFrame(ctx, photo.preview, photo.previewScale, frameLayout(photo.original, format, framing), format, { width, height });
+  }
+
+  function update(photo: LoadedPhoto, framing: Framing): void {
+    last = { photo, framing };
+    for (const [mode, button] of modeButtons) button.setAttribute('aria-pressed', String(mode === framing.mode));
+    const soft = softInfo(photo.original, format, framing);
+    warning.hidden = !soft.soft;
+    warningNumbers.textContent = `Photo area: ${soft.sourceWidth} px wide · needs about ${soft.neededWidth}`;
+    draw();
+  }
+
+  new ResizeObserver(draw).observe(previewWrap);
+
+  return { element, previewWrap, canvas, update };
+}

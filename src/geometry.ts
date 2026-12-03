@@ -104,3 +104,19 @@ export function exportScale(original: Size): number {
   const cap = Math.sqrt(MAX_CANVAS_PIXELS / (original.width * original.height));
   return Math.min(1, needed, cap);
 }
+
+/**
+ * Intermediate sizes for shrinking `from` to `to`. Canvas drawImage samples
+ * rather than averages when it shrinks by more than 2×, which drops fine
+ * detail, so each step halves until the final draw shrinks by less than 2×.
+ */
+export function halvingSteps(from: Size, to: Size): Size[] {
+  const steps: Size[] = [];
+  let { width, height } = from;
+  while (width / 2 >= to.width && height / 2 >= to.height) {
+    width = Math.round(width / 2);
+    height = Math.round(height / 2);
+    steps.push({ width, height });
+  }
+  return steps;
+}
