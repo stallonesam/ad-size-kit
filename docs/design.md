@@ -2,11 +2,11 @@
 
 (The repo is called meta-ad-size-kit. In the app, the product is called **Ad Size Kit**.)
 
-Date: 4 Dec 2026. Status: approved by the owner on 4 Dec 2026; this document is for the builder.
+Date: 4 Dec 2026. Status: approved by the owner on 4 Dec 2026, then revised the same day for a global audience. This document is for the builder.
 
 ## Why
 
-Small D2C brand owners and marketers in India run their own Meta ads and are not designers. Today they either guess sizes in Canva or upload one image and let Meta auto-crop it, which cuts off the product or the text.
+Small brands and marketers anywhere in the world run their own Meta ads and are not designers. Today they either guess sizes in Canva or upload one image and let Meta auto-crop it, which cuts off the product or the text.
 
 This tool takes one product photo and returns correctly framed files for Meta Feed (4:5), Meta Stories and Reels (9:16), and WhatsApp Status. It runs entirely in the browser. Before downloading, the user can see for themselves whether anything important will sit under Meta's interface.
 
@@ -40,6 +40,8 @@ Success: a non-designer, on their phone, gets all three files from one photo in 
 - Several photos at once
 - Video
 
+The order for later work is in `docs/roadmap.md`.
+
 ## Anti-goals: failure even if it "works"
 
 - **Any image data leaves the device.** The only data sent anywhere is Vercel Web Analytics page views (see Privacy enforcement). No other analytics and no third-party scripts.
@@ -51,7 +53,7 @@ Success: a non-designer, on their phone, gets all three files from one photo in 
 ## Constraints
 
 - **Static site, no server.** Everything happens in the browser. The production build is a folder of static files.
-- **Mobile first.** Android Chrome is the main target and iOS Safari comes second; desktop Chrome, Edge, Firefox and Safari must also work.
+- **Mobile first.** Android Chrome and iOS Safari matter equally, and desktop Chrome, Edge, Firefox and Safari must also work. *(My call when the audience went global: in many countries most small-brand owners use iPhones, so iOS is no longer second.)*
   - Phones produce very large photos (50 MP and more), and mobile browsers have limited canvas memory. iOS Safari caps a canvas at about 16.7 MP.
   - Loading a large photo must not crash a mid-range Android phone.
 - **iOS Safari does not support `CanvasRenderingContext2D.filter`.** The blurred background must not rely on it.
@@ -86,6 +88,7 @@ The owner approved A.
 - **Name.** The app is called **Ad Size Kit**, with the line "Free image sizes for Meta ads and WhatsApp Status" under it. The browser tab title is "Ad Size Kit: free Meta ad image resizer". "Meta" appears only where it describes what the tool is for, never as part of the name.
 - **Analytics.** Vercel Web Analytics for page views only: cookieless, served from the same site, and it never touches photos. The browser block stays on for everything else. The promise stays "Your photos never leave this device".
 - **Credit.** The footer says "Made by MyPlaybookClub", linking to https://myplaybookclub.com.
+- **Audience: global** (changed on 4 Dec 2026). The tool is for small brands and marketers anywhere who run their own Meta ads. All copy is plain English, with no mention of India or any one country. The WhatsApp Status export stays, because WhatsApp is used worldwide.
 
 Agreed in conversation, from my proposal:
 
@@ -93,7 +96,7 @@ Agreed in conversation, from my proposal:
 - **One safe zone** covers both Stories and Reels, because Meta's pages now give identical figures.
 - **WhatsApp Status** uses the same framing as the 9:16 ad and is exported as its own 1080×1920 file.
 - **One image at a time.**
-- **English text.**
+- **Plain English text**, with no regional references.
 
 ## Reference figures
 
@@ -280,4 +283,4 @@ Single page, mobile first:
 ## Outside this build
 
 - **Hosting** is implied to be Vercel, because Vercel Web Analytics only reports on Vercel deployments; elsewhere the script simply fails to load, harmlessly. The owner creates the Vercel project and turns on Web Analytics in its settings. The builder does neither.
-- Hindi or other languages.
+- More screen languages, and everything else that comes later: see `docs/roadmap.md`.
