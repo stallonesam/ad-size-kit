@@ -1,13 +1,19 @@
 import { inject } from '@vercel/analytics';
-import { FORMATS, aspect, getFormat, type FormatId, type OwnFramingId } from './formats';
+import { FORMATS, aspect, getFormat, type FormatId, type FormatSpec, type OwnFramingId } from './formats';
+import { downloadBlob, renderBlob, shareBlob, zipFiles } from './export';
 import { cropFromSuggestion, dragCrop, framingFor, type Framings, type Mode } from './geometry';
 import { loadPhoto, releasePhoto, UnsupportedImageError, type LoadedPhoto } from './load';
+import { fileNameFor, zipName } from './naming';
 import { suggestCrop } from './smart';
 import { createCard, type CardHandle } from './ui/card';
 
 if (import.meta.env.PROD) inject({ mode: 'production' });
 
 const UNSUPPORTED_MESSAGE = "This photo type isn't supported here. Save it as JPG and try again.";
+const FILE_ERROR_MESSAGE = "Couldn't make this file. Try again.";
+const ZIP_ERROR_MESSAGE = "Couldn't make the zip. Try again.";
+const SHARE_LABEL = 'Share';
+const SHARE_AGAIN_LABEL = 'Tap again to share';
 
 function byId<T extends HTMLElement>(id: string): T {
   const node = document.getElementById(id);
@@ -21,16 +27,21 @@ const statusText = byId<HTMLElement>('status');
 const errorText = byId<HTMLElement>('error');
 const results = byId<HTMLElement>('results');
 const cardsContainer = byId<HTMLElement>('cards');
+const downloadAllButton = byId<HTMLButtonElement>('download-all');
 
 let photo: LoadedPhoto | null = null;
 let framings: Framings | null = null;
 let loadToken = 0;
+/** A file kept after the browser refused to share it, ready for the next tap. */
+const keptForShare = new Map<FormatId, Blob>();
 
 const cards = new Map<FormatId, CardHandle>();
 for (const format of FORMATS) {
   const card = createCard(format, {
     onModeChange: (mode) => setMode(format.framingFrom, mode),
     onDrag: (dx, dy) => drag(format.framingFrom, card.canvas, dx, dy),
+    onDownload: () => void download(format),
+    onShare: () => void share(format),
   });
   cards.set(format.id, card);
   cardsContainer.append(card.element);
@@ -41,7 +52,11 @@ function refresh(only?: OwnFramingId): void {
   if (!photo || !framings) return;
   for (const format of FORMATS) {
     if (only && format.framingFrom !== only) continue;
-    cards.get(format.id)?.update(photo, framingFor(framings, format));
+    const card = cards.get(format.id);
+    if (!card) continue;
+    if (keptForShare.delete(format.id)) card.setShareLabel(SHARE_LABEL); // the framing changed
+    card.setActionError(null);
+    card.update(photo, framingFor(framings, format));
   }
 }
 
@@ -66,6 +81,79 @@ function drag(id: OwnFramingId, canvas: HTMLCanvasElement, dxCss: number, dyCss:
     });
   }
   pendingRedraw.add(id);
+}
+
+async function download(format: FormatSpec): Promise<void> {
+  const card = cards.get(format.id);
+  if (!photo || !framings || !card) return;
+  card.setBusy(true);
+  card.setActionError(null);
+  try {
+    const blob = await renderBlob(photo, format, framingFor(framings, format));
+    downloadBlob(blob, fileNameFor(photo.baseName, format));
+  } catch (error) {
+    console.error(error);
+    card.setActionError(FILE_ERROR_MESSAGE);
+  } finally {
+    card.setBusy(false);
+  }
+}
+
+async function share(format: FormatSpec): Promise<void> {
+  const card = cards.get(format.id);
+  if (!photo || !framings || !card) return;
+  const fileName = fileNameFor(photo.baseName, format);
+  card.setActionError(null);
+  try {
+    let blob = keptForShare.get(format.id);
+    if (!blob) {
+      card.setBusy(true);
+      blob = await renderBlob(photo, format, framingFor(framings, format));
+      card.setBusy(false);
+    }
+    const result = await shareBlob(blob, fileName);
+    if (result === 'blocked') {
+      keptForShare.set(format.id, blob);
+      card.setShareLabel(SHARE_AGAIN_LABEL);
+    } else {
+      keptForShare.delete(format.id);
+      card.setShareLabel(SHARE_LABEL);
+    }
+  } catch (error) {
+    console.error(error);
+    keptForShare.delete(format.id);
+    card.setShareLabel(SHARE_LABEL);
+    card.setActionError(FILE_ERROR_MESSAGE);
+  } finally {
+    card.setBusy(false);
+  }
+}
+
+/** Makes the three files one at a time, so only one full-size canvas exists at once. */
+async function downloadAll(): Promise<void> {
+  if (!photo || !framings) return;
+  const current = photo;
+  const currentFramings = { ...framings };
+  const label = downloadAllButton.textContent;
+  downloadAllButton.disabled = true;
+  downloadAllButton.textContent = 'Preparing…';
+  showError(null);
+  try {
+    const files: { name: string; data: Uint8Array }[] = [];
+    for (const format of FORMATS) {
+      if (photo !== current) return; // a new photo replaced this one
+      const blob = await renderBlob(current, format, framingFor(currentFramings, format));
+      files.push({ name: fileNameFor(current.baseName, format), data: new Uint8Array(await blob.arrayBuffer()) });
+    }
+    const zip = zipFiles(files);
+    downloadBlob(new Blob([zip as Uint8Array<ArrayBuffer>], { type: 'application/zip' }), zipName(current.baseName));
+  } catch (error) {
+    console.error(error);
+    showError(ZIP_ERROR_MESSAGE);
+  } finally {
+    downloadAllButton.disabled = false;
+    downloadAllButton.textContent = label;
+  }
 }
 
 function showError(message: string | null): void {
@@ -111,6 +199,7 @@ fileInput.addEventListener('change', () => {
 });
 
 byId<HTMLButtonElement>('another').addEventListener('click', () => fileInput.click());
+downloadAllButton.addEventListener('click', () => void downloadAll());
 
 document.addEventListener('dragover', (event) => event.preventDefault());
 document.addEventListener('drop', (event) => {

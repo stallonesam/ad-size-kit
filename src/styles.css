@@ -170,3 +170,7 @@ button:disabled { opacity: 0.6; cursor: default; }
 .mock-brand { font-weight: 700; }
 .mock-line { display: block; height: 0.6em; width: 85%; border-radius: 4px; background: rgba(255, 255, 255, 0.75); }
 .mock-line-short { width: 55%; }
+
+/* File buttons */
+button.primary { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); font-weight: 600; }
+.action-error { font-size: 0.9rem; }

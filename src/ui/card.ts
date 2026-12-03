@@ -1,6 +1,7 @@
 import type { FormatSpec } from '../formats';
 import { frameLayout, freeAxis, softInfo, type Framing, type Mode } from '../geometry';
 import type { LoadedPhoto } from '../load';
+import { canShareFiles } from '../export';
 import { drawFrame } from '../render';
 import { attachDrag, touchActionFor } from './drag';
 import { createPhoneViews } from './phone-views';
@@ -8,6 +9,8 @@ import { createPhoneViews } from './phone-views';
 export interface CardCallbacks {
   onModeChange(mode: Mode): void;
   onDrag(dxCss: number, dyCss: number): void;
+  onDownload(): void;
+  onShare(): void;
 }
 
 export interface CardHandle {
@@ -15,6 +18,10 @@ export interface CardHandle {
   previewWrap: HTMLElement;
   canvas: HTMLCanvasElement;
   update(photo: LoadedPhoto, framing: Framing): void;
+  /** Disables the file buttons while a file is being made. */
+  setBusy(busy: boolean): void;
+  setShareLabel(label: string): void;
+  setActionError(message: string | null): void;
 }
 
 const MAX_PREVIEW_DPR = 2;
@@ -93,7 +100,19 @@ export function createCard(format: FormatSpec, callbacks: CardCallbacks): CardHa
   warning.append(warningText, warningNumbers);
   element.append(warning);
 
-  element.append(el('div', 'actions'));
+  const actions = el('div', 'actions');
+  const downloadButton = el('button', 'primary', 'Download');
+  downloadButton.type = 'button';
+  downloadButton.addEventListener('click', () => callbacks.onDownload());
+  actions.append(downloadButton);
+  const shareButton = el('button', undefined, 'Share');
+  shareButton.type = 'button';
+  shareButton.addEventListener('click', () => callbacks.onShare());
+  if (canShareFiles()) actions.append(shareButton);
+  const actionError = el('p', 'error action-error');
+  actionError.setAttribute('role', 'alert');
+  actionError.hidden = true;
+  element.append(actions, actionError);
 
   let last: { photo: LoadedPhoto; framing: Framing } | null = null;
 
@@ -132,5 +151,19 @@ export function createCard(format: FormatSpec, callbacks: CardCallbacks): CardHa
 
   new ResizeObserver(draw).observe(previewWrap);
 
-  return { element, previewWrap, canvas, update };
+  function setBusy(busy: boolean): void {
+    downloadButton.disabled = busy;
+    shareButton.disabled = busy;
+  }
+
+  function setShareLabel(label: string): void {
+    shareButton.textContent = label;
+  }
+
+  function setActionError(message: string | null): void {
+    actionError.textContent = message ?? '';
+    actionError.hidden = !message;
+  }
+
+  return { element, previewWrap, canvas, update, setBusy, setShareLabel, setActionError };
 }
