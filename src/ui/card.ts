@@ -3,6 +3,7 @@ import { frameLayout, freeAxis, softInfo, type Framing, type Mode } from '../geo
 import type { LoadedPhoto } from '../load';
 import { drawFrame } from '../render';
 import { attachDrag, touchActionFor } from './drag';
+import { createPhoneViews } from './phone-views';
 
 export interface CardCallbacks {
   onModeChange(mode: Mode): void;
@@ -57,13 +58,21 @@ export function createCard(format: FormatSpec, callbacks: CardCallbacks): CardHa
     element.append(el('p', 'card-note', 'Same framing as Stories & Reels'));
   }
 
+  const phoneViews = format.phoneViews ? createPhoneViews() : null;
+  if (phoneViews) element.append(phoneViews.switcher);
+
   const previewWrap = el('div', 'preview');
   previewWrap.style.aspectRatio = `${format.ratio[0]} / ${format.ratio[1]}`;
   const canvas = el('canvas');
   canvas.setAttribute('role', 'img');
   canvas.setAttribute('aria-label', `${format.label} preview`);
   previewWrap.append(canvas);
+  if (phoneViews) previewWrap.append(phoneViews.overlay);
   element.append(previewWrap);
+
+  const fitHint = el('p', 'card-hint', 'Product in the shaded area? Try Fit.');
+  fitHint.hidden = true;
+  if (phoneViews) element.append(fitHint);
 
   const dragHint = el('p', 'card-hint', 'Drag the picture to adjust');
   dragHint.hidden = true;
@@ -114,6 +123,7 @@ export function createCard(format: FormatSpec, callbacks: CardCallbacks): CardHa
     canvas.style.touchAction = touchActionFor(axis, framing.mode);
     canvas.classList.toggle('draggable', dragEnabled);
     dragHint.hidden = !dragEnabled;
+    fitHint.hidden = framing.mode !== 'crop';
     const soft = softInfo(photo.original, format, framing);
     warning.hidden = !soft.soft;
     warningNumbers.textContent = `Photo area: ${soft.sourceWidth} px wide · needs about ${soft.neededWidth}`;
