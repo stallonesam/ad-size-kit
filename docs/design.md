@@ -134,6 +134,7 @@ These are defined once, in one module, together with the source links and the la
   - If the photo already has the target ratio, nothing moves.
 - The **starting position** comes from smartcrop, called with the target ratio and `minScale: 1`, so it only picks a position. Run it on a downscaled copy for speed. If it fails, start centred.
 - **Drag** moves the crop along its free axis and is clamped to the photo's edges. The drag is in preview pixels, converted to photo pixels. It works with mouse and touch (pointer events).
+  - On a touch screen, a crop that slides up and down moves only after press-and-hold (about a third of a second), and its hint says so. Otherwise a vertical swipe over a portrait photo's Feed preview could never scroll the page. Sideways crops still move at once. *(Builder's call after the final review.)*
 - **Each format keeps its own position.** `whatsapp` has no separate position.
 
 ### Fit mode

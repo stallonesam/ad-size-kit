@@ -1,9 +1,9 @@
 import type { FormatSpec } from '../formats';
-import { frameLayout, freeAxis, softInfo, type Framing, type Mode } from '../geometry';
+import { frameLayout, freeAxis, softInfo, type Axis, type Framing, type Mode } from '../geometry';
 import type { LoadedPhoto } from '../load';
 import { canShareFiles } from '../export';
 import { drawFrame } from '../render';
-import { attachDrag, touchActionFor } from './drag';
+import { attachDrag, dragHintFor, needsHold, touchActionFor } from './drag';
 import { createPhoneViews } from './phone-views';
 
 export interface CardCallbacks {
@@ -85,9 +85,14 @@ export function createCard(format: FormatSpec, callbacks: CardCallbacks): CardHa
   dragHint.hidden = true;
   element.append(dragHint);
   let dragEnabled = false;
-  if (ownFraming) attachDrag(canvas, (dx, dy) => {
-    if (dragEnabled) callbacks.onDrag(dx, dy);
-  });
+  let dragAxis: Axis = null;
+  if (ownFraming) attachDrag(
+    canvas,
+    (dx, dy) => {
+      if (dragEnabled) callbacks.onDrag(dx, dy);
+    },
+    (event) => needsHold(dragAxis, event.pointerType),
+  );
 
   const warning = el('div', 'warning');
   warning.hidden = true;
@@ -138,10 +143,12 @@ export function createCard(format: FormatSpec, callbacks: CardCallbacks): CardHa
     last = { photo, framing };
     for (const [mode, button] of modeButtons) button.setAttribute('aria-pressed', String(mode === framing.mode));
     const axis = ownFraming ? freeAxis(photo.original, framing.crop) : null;
+    dragAxis = axis;
     dragEnabled = framing.mode === 'crop' && axis !== null;
     canvas.style.touchAction = touchActionFor(axis, framing.mode);
     canvas.classList.toggle('draggable', dragEnabled);
     dragHint.hidden = !dragEnabled;
+    dragHint.textContent = dragHintFor(axis, window.matchMedia('(pointer: coarse)').matches);
     fitHint.hidden = framing.mode !== 'crop';
     const soft = softInfo(photo.original, format, framing);
     warning.hidden = !soft.soft;
