@@ -1,5 +1,6 @@
 import { inject } from '@vercel/analytics';
-import { FORMATS, LAST_CHECKED, SOURCES, aspect, getFormat, type FormatId, type FormatSpec, type OwnFramingId } from './formats';
+import sampleUrl from './assets/sample-product.jpg';
+import { FORMATS, aspect, getFormat, type FormatId, type FormatSpec, type OwnFramingId } from './formats';
 import { downloadBlob, renderBlob, shareBlob, zipFiles } from './export';
 import { cropFromSuggestion, dragCrop, framingFor, type Framings, type Mode } from './geometry';
 import { loadPhoto, releasePhoto, UnsupportedImageError, type LoadedPhoto } from './load';
@@ -12,6 +13,8 @@ if (import.meta.env.PROD) inject({ mode: 'production' });
 const UNSUPPORTED_MESSAGE = "This photo type isn't supported here. Save it as JPG and try again.";
 const FILE_ERROR_MESSAGE = "Couldn't make this file. Try again.";
 const ZIP_ERROR_MESSAGE = "Couldn't make the zip. Try again.";
+const SAMPLE_ERROR_MESSAGE = "Couldn't load the sample photo. Try again.";
+const SAMPLE_FILE_NAME = 'sample-product.jpg';
 const SHARE_LABEL = 'Share';
 const SHARE_AGAIN_LABEL = 'Tap again to share';
 
@@ -34,19 +37,6 @@ let framings: Framings | null = null;
 let loadToken = 0;
 /** A file kept after the browser refused to share it, ready for the next tap. */
 const keptForShare = new Map<FormatId, Blob>();
-
-const sourcesList = byId<HTMLUListElement>('sources');
-for (const source of SOURCES) {
-  const link = document.createElement('a');
-  link.href = source.url;
-  link.target = '_blank';
-  link.rel = 'noopener';
-  link.textContent = source.label;
-  const item = document.createElement('li');
-  item.append(link);
-  sourcesList.append(item);
-}
-byId<HTMLElement>('last-checked').textContent = `Last checked: ${LAST_CHECKED}`;
 
 const cards = new Map<FormatId, CardHandle>();
 for (const format of FORMATS) {
@@ -205,6 +195,25 @@ async function choose(file: File): Promise<void> {
   }
 }
 
+/** Loads the bundled sample as if the user had chosen it. It comes from this site; nothing is sent anywhere. */
+async function chooseSample(): Promise<void> {
+  const token = loadToken;
+  showError(null);
+  statusText.textContent = 'Preparing your photo…';
+  try {
+    const response = await fetch(sampleUrl);
+    if (!response.ok) throw new Error(`Sample photo: HTTP ${response.status}`);
+    const blob = await response.blob();
+    if (token !== loadToken) return; // the user chose a photo meanwhile
+    await choose(new File([blob], SAMPLE_FILE_NAME, { type: 'image/jpeg' }));
+  } catch (error) {
+    if (token !== loadToken) return;
+    console.error(error);
+    statusText.textContent = '';
+    showError(SAMPLE_ERROR_MESSAGE);
+  }
+}
+
 fileInput.addEventListener('change', () => {
   const file = fileInput.files?.[0];
   fileInput.value = ''; // so choosing the same file again still fires
@@ -212,6 +221,7 @@ fileInput.addEventListener('change', () => {
 });
 
 byId<HTMLButtonElement>('another').addEventListener('click', () => fileInput.click());
+byId<HTMLButtonElement>('sample').addEventListener('click', () => void chooseSample());
 downloadAllButton.addEventListener('click', () => void downloadAll());
 
 document.addEventListener('dragover', (event) => event.preventDefault());

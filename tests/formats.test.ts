@@ -26,8 +26,9 @@ test('safe zone, sources and date match the spec', () => {
   expect(SAFE_ZONE).toEqual({ top: 0.14, bottom: 0.35, left: 0.06, right: 0.06 });
   expect(SOURCES.map((s) => s.url)).toEqual([
     'https://www.facebook.com/business/ads-guide/update/image/facebook-feed',
+    'https://www.facebook.com/business/ads-guide/update/image/instagram-feed',
     'https://www.facebook.com/business/ads-guide/update/image/instagram-story',
     'https://www.facebook.com/business/ads-guide/update/image/instagram-reels',
   ]);
-  expect(LAST_CHECKED).toBe('4 Dec 2026');
+  expect(LAST_CHECKED).toBe('5 Dec 2026');
 });

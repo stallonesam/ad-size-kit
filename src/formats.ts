@@ -80,9 +80,10 @@ export const JPEG_QUALITY = 0.92;
 export const MAX_CANVAS_PIXELS = 16_000_000;
 export const PREVIEW_MAX_SIDE = 2048;
 
-export const LAST_CHECKED = '4 Dec 2026';
+export const LAST_CHECKED = '5 Dec 2026';
 export const SOURCES: readonly { label: string; url: string }[] = [
   { label: 'Facebook Feed image specs', url: 'https://www.facebook.com/business/ads-guide/update/image/facebook-feed' },
+  { label: 'Instagram Feed image specs', url: 'https://www.facebook.com/business/ads-guide/update/image/instagram-feed' },
   { label: 'Instagram Stories image specs', url: 'https://www.facebook.com/business/ads-guide/update/image/instagram-story' },
   { label: 'Instagram Reels image specs', url: 'https://www.facebook.com/business/ads-guide/update/image/instagram-reels' },
 ];
