@@ -61,7 +61,7 @@ The order for later work is in `docs/roadmap.md`.
   - Loading a large photo must not crash a mid-range Android phone.
 - **iOS Safari does not support `CanvasRenderingContext2D.filter`.** The blurred background must not rely on it.
 - **GitHub:** do not create a repository, push, or change anything on GitHub. Add the workflow file only; the owner will create the repo and push after the build.
-- **Git:** the local branch is `master`, and there is no remote.
+- **Git:** the branch is `main`, linked to the GitHub repo https://github.com/stallonesam/ad-size-kit (remote `origin`).
 
 ## Approaches considered
 

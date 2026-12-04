@@ -1,5 +1,7 @@
 # Ad Size Kit Implementation Plan
 
+Original build plan. For current decisions, see [docs/design.md](design.md).
+
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
 
 **Goal:** Build a page that runs only in the browser. It turns one product photo into three JPEGs, each framed around the product:

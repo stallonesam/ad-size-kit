@@ -19,7 +19,7 @@ The notes are things a later builder would otherwise find out the hard way. They
    - Note: v1 deliberately avoids feeling like a design tool. Keep this to a few fixed placements, not a free editor.
 
 6. **In-browser background remover. Check the license first.**
-   - Note: it must run in the browser to keep the promise "Your photos never leave this device". Check the model's file size on mobile, as well as the license.
+   - Note: it must run in the browser to keep the promise "Private by design: your photo is processed on your device and never uploaded. No sign-up. No cookies." Check the model's file size on mobile, as well as the license.
 
 7. **More screen languages, only if analytics show demand from a country.**
    - Note: Vercel Web Analytics already reports visits by country, so no extra tracking is needed to decide this.
