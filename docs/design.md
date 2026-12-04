@@ -2,7 +2,7 @@
 
 (The repo is called meta-ad-size-kit. In the app, the product is called **Ad Size Kit**.)
 
-Date: 4 Dec 2026. Status: approved by the owner on 4 Dec 2026, then revised the same day for a global audience. This document is for the builder.
+Date: 4 Dec 2026. Status: approved by the owner on 4 Dec 2026, then revised the same day for a global audience. Revised again on 5 Dec 2026 with the owner's pre-launch fixes: launch copy, a sample photo, Privacy and Terms pages, an MIT license and a premium look. This document is for the builder.
 
 ## Why
 
@@ -29,6 +29,8 @@ Success: a non-designer, on their phone, gets all three files from one photo in 
 10. On desktop, a **Download all** button saves all three files as one zip, with files named by placement.
 11. Automated tests for the crop and safe-zone logic, run on GitHub Actions.
 12. Keep the design doc and plan in `docs/`.
+13. A "Try a sample photo" button, so a visitor can see the tool work without a photo of their own. *(Added 5 Dec 2026.)*
+14. Short Privacy and Terms pages, and an MIT license. *(Added 5 Dec 2026.)*
 
 ## Non-goals (v1)
 
@@ -48,7 +50,8 @@ The order for later work is in `docs/roadmap.md`.
 - **Exports that Meta will re-crop.** The aspect ratio must be exact.
 - **A soft, upscaled image with no warning.**
 - **A screen that feels like a design tool.** One photo in, three files out, few controls.
-- **The app looks official or affiliated with Meta, Instagram or WhatsApp.** No Meta, Instagram or WhatsApp logos or icons, including in the phone preview. *(My addition.)*
+- **The app looks official or affiliated with Meta, Facebook, Instagram or WhatsApp.** No Meta, Facebook, Instagram or WhatsApp logos or icons anywhere, including in the phone preview. Never use "WhatsApp" as a verb (no "WhatsApp it"). *(My addition; the owner confirmed it on 5 Dec 2026 and added Facebook and the verb rule.)*
+- **A claim on the page that the code doesn't back up.** Before any claim goes on the site, check in the code that it is true. If it isn't, tell the owner instead of writing it. *(Owner's rule, 5 Dec 2026.)*
 
 ## Constraints
 
@@ -83,12 +86,21 @@ The owner approved A.
 - **Sources.** Source links and a "last checked" date in the app.
 - **Free and private.** No signup, watermark or limits. Images stay in the browser, and the app says so. Mobile-friendly.
 - **Download all.** A desktop "Download all" zip, with files named by placement.
-- **Tests and docs.** Tests for crop and safe-zone logic on GitHub Actions. Docs in `docs/`.
+- **Tests and docs.** Tests for crop and safe-zone logic on GitHub Actions. Docs in `docs/`, and a short README at the repo root.
 - **GitHub.** No GitHub actions by the builder beyond adding the workflow file.
-- **Name.** The app is called **Ad Size Kit**, with the line "Free image sizes for Meta ads and WhatsApp Status" under it. The browser tab title is "Ad Size Kit: free Meta ad image resizer". "Meta" appears only where it describes what the tool is for, never as part of the name.
-- **Analytics.** Vercel Web Analytics for page views only: cookieless, served from the same site, and it never touches photos. The browser block stays on for everything else. The promise stays "Your photos never leave this device".
+- **Name.** The app is called **Ad Size Kit**. The browser tab title is "Ad Size Kit: free Meta ad image resizer". "Meta" appears only where it describes what the tool is for, never as part of the name. (On 5 Dec 2026 the hero headline replaced the line "Free image sizes for Meta ads and WhatsApp Status" that used to sit under the name.)
+- **Analytics.** Vercel Web Analytics for page views only: cookieless, served from the same site, and it never touches photos. The browser block stays on for everything else. The privacy promise on the page is now the line under the photo buttons (see Page layout).
 - **Credit.** The footer says "Made by MyPlaybookClub", linking to https://myplaybookclub.com.
 - **Audience: global** (changed on 4 Dec 2026). The tool is for small brands and marketers anywhere who run their own Meta ads. All copy is plain English, with no mention of India or any one country. The WhatsApp Status export stays, because WhatsApp is used worldwide.
+
+Decided by the owner on 5 Dec 2026, before launch:
+
+- **Launch copy.** The hero headline and subline, the privacy line, "How it works" and "Sound familiar?" are the owner's words, changed only where the claims rule required it. The exact text is in Page layout.
+- **Sample photo.** A "Try a sample photo" button next to "Choose a photo", using a free photo the site may use (Unsplash or Pexels), credited in the footer and README.
+- **Tool first.** The tool stays first on screen, so it is quick to use on a phone. The new text sections go below it.
+- **Checklist placement.** Below the previews, and only after a photo is chosen.
+- **Legal.** Privacy and Terms pages in plain English, each showing "Last updated", linked in the footer next to "Source code on GitHub". An MIT `LICENSE` in the name of MyPlaybookClub.
+- **Look.** Premium and rich: the product is simple, but the packaging must be excellent. The specifics are in Look.
 
 Agreed in conversation, from my proposal:
 
@@ -100,21 +112,24 @@ Agreed in conversation, from my proposal:
 
 ## Reference figures
 
-Meta's Ads Guide, checked 4 Dec 2026:
+Meta's Ads Guide, checked 4 Dec 2026. Ratio, recommended size and safe zone rechecked on 5 Dec 2026, when Instagram Feed was added:
 
 | Placement | Ratio | Recommended | Minimum | Safe zone | Source |
 |---|---|---|---|---|---|
 | Facebook Feed (image) | 4:5 | 1440×1800 | 600 wide, 750 tall | none given | https://www.facebook.com/business/ads-guide/update/image/facebook-feed |
+| Instagram Feed (image) | 4:5 | 1440×1800 | 500 wide | none given | https://www.facebook.com/business/ads-guide/update/image/instagram-feed |
 | Instagram Stories (image) | 9:16 | 1440×2560 | 500 wide | 14% top, 35% bottom, 6% each side | https://www.facebook.com/business/ads-guide/update/image/instagram-story |
 | Instagram Reels (image) | 9:16 | 1440×2560 | 500 wide | 14% top, 35% bottom, 6% each side | https://www.facebook.com/business/ads-guide/update/image/instagram-reels |
 
-All three placements accept JPG or PNG up to 30 MB.
+Facebook Feed, Instagram Stories and Instagram Reels accept JPG or PNG up to 30 MB (checked 4 Dec 2026; not checked for Instagram Feed). Meta's Stories and Reels pages say to "consider leaving roughly" the safe-zone margins free: they are guidance, not exact interface sizes.
 
 ## The design
 
 ### Formats
 
-These are defined once, in one module, together with the source links and the last-checked date. Updating the guidance later means editing only that module.
+These are defined once, in one module, together with the source links and the last-checked date. Updating the guidance later means editing only that module. The build writes the source links and date from it into the page's HTML (a small Vite plugin), so they show even before the script runs.
+
+The `feed` file serves both Facebook and Instagram Feed: Meta gives both 4:5 at 1440×1800.
 
 | id | Label in app | Output | Framing | Overlay | File name |
 |---|---|---|---|---|---|
@@ -180,6 +195,9 @@ The 9:16 card has one view switch with four views: **Safe zone** (default), **St
 - **Input:**
   - File picker (`accept="image/jpeg,image/png,image/webp"`).
   - On desktop, also drag and drop onto the page.
+  - **Try a sample photo** fetches a bundled photo (`src/assets/sample-product.jpg`) from the site itself and handles it exactly like a chosen file, so its files are named `sample-product_…`. If the user picks a photo while the sample is still loading, their photo wins.
+    - The photo: a white bottle with flowers, 1400×2103, by Mich Graphics on Pexels, under the Pexels License. It is credited in the footer and README, and it is not covered by the MIT license.
+    - *(Builder's call: no logos, text or people in it, and wide enough that no card shows the soft warning. Its 9:16 crop is about 1183 px wide against about 1075 needed. Unsplash refuses automated downloads, so it came from Pexels.)*
 - **Unsupported files.** For HEIC or other formats the browser cannot decode, show a clear message such as "This photo type isn't supported here. Save it as JPG and try again."
 - **Orientation.** Rely on the browser applying EXIF orientation when decoding.
 - **Working copy.** Make a downscaled copy for previews and smartcrop.
@@ -197,28 +215,88 @@ The 9:16 card has one view switch with four views: **Safe zone** (default), **St
 
 ### Page layout
 
-Single page, mobile first:
+Single page, mobile first. The tool comes first: on a phone, both photo buttons and the privacy line are on the first screen (checked at 390×844). The text sections sit below the tool.
 
-1. **Header:** "Ad Size Kit", the line "Free image sizes for Meta ads and WhatsApp Status", and the privacy line: "Your photos never leave this device." (The owner chose this wording. "Nothing is uploaded" was dropped because page views are counted.)
-2. **Before a photo is chosen:** a large "Choose a photo" button, plus a drop zone on desktop.
-3. **After a photo is chosen:**
+1. **Header:** the name "Ad Size Kit" with a small original mark (two overlapping frames, no platform logos), and a "How it works" link to that section.
+2. **Hero:**
+   - Headline: "One photo. Every size you need. Nothing cut off."
+   - Subline: "Ad-ready images for Facebook and Instagram Feed, Stories, Reels and WhatsApp Status in seconds. Free, no sign-up, no watermark."
+   - "Nothing cut off" holds in the sense that matters: each preview shows exactly what its file contains, Meta doesn't re-crop a file at the exact ratio, and Fit keeps the whole photo. Crop does trim the photo's edges, and Advantage+ enhancements can still crop, which the checklist covers.
+3. **Before a photo is chosen:**
+   - A large "Choose a photo" button, with "Try a sample photo" next to it.
+   - Right under them, with a small lock icon: "Private by design: your photo is processed on your device and never uploaded. No sign-up. No cookies." This replaces the old header line "Your photos never leave this device." "Never uploaded" is about the photo; page views are still counted, and the footer and Privacy page say so.
+   - On desktop, "or drop it here". On wider screens, three small outlines of the output shapes sit above the buttons.
+4. **After a photo is chosen:**
    - **Cards:** stacked on phones, side by side on desktop, in the order Feed 4:5, Stories & Reels 9:16, WhatsApp Status.
    - **Feed and Stories & Reels cards:** Crop / Fit switch, preview, soft warning when needed, Download and Share. The 9:16 card also has the view switch.
    - **WhatsApp card:** preview, the note "Same framing as Stories & Reels", Download and Share.
    - **Above the cards:** a "Choose another photo" button, and on desktop, Download all.
-4. **Pre-launch checklist:** tick boxes, not saved between visits. The builder can tighten the wording, but the Advantage+ item must stay.
-   - The product and offer are fully visible in both Meta sizes.
-   - On 9:16, nothing important is in the shaded areas.
-   - No "may look soft" warnings, or you've accepted them.
-   - In Ads Manager, the 4:5 file is on Feed placements and the 9:16 file on Stories and Reels.
-   - Review Advantage+ creative enhancements in Ads Manager. They can crop, expand or add to your image; turn off any you don't want.
-   - Preview the ad on your own phone before publishing.
-5. **Footer:**
-   - Links to the three Meta Ads Guide pages and "Last checked: 4 Dec 2026".
+   - **Below the cards, the pre-launch checklist.** It appears only once a photo is chosen. Tick boxes, not saved between visits. The builder can tighten the wording, but the Advantage+ item must stay.
+     - The product and offer are fully visible in both Meta sizes.
+     - On 9:16, nothing important is in the shaded areas.
+     - No "may look soft" warnings, or you've accepted them.
+     - In Ads Manager, the 4:5 file is on Feed placements and the 9:16 file on Stories and Reels.
+     - Review Advantage+ creative enhancements in Ads Manager. They can crop, expand or add to your image; turn off any you don't want.
+     - Preview the ad on your own phone before publishing.
+5. **How it works**, four short steps:
+   1. Choose a photo, or try the sample.
+   2. Check each size. Keep your product out of the shaded areas, where buttons and captions sit. Drag the picture, or tap Fit.
+   3. Download, or share straight to WhatsApp.
+   4. Upload to Meta Ads Manager: 4:5 for Feed, 9:16 for Stories and Reels.
+
+   *(Step 2 changed under the claims rule. The owner's draft said "Drag your product away from the shaded areas", but the 9:16 crop usually only slides sideways, so Fit is the fix for a product low in the photo, as the card's own hint says. "Shaded" matches the red-tinted bands in the Safe zone view on the Stories & Reels card.)*
+6. **Sound familiar?**, the problem, then the fix:
+   - Auto-crop cuts off your product or your price.
+   - Buttons and captions cover your text in Stories and Reels.
+   - You resize the same photo in three different apps.
+   - "Free" tools add a watermark or make you sign up.
+
+   **Ad Size Kit fixes that:**
+   - Every size from one photo, in seconds.
+   - Safe zones show what buttons and captions may cover.
+   - Free. No sign-up. No watermark.
+   - Private: your photo never leaves your device.
+   - Open source: anyone can check the code on GitHub (linked).
+
+   *(Changed under the claims rule: the owner's "Safe zones show exactly what will be hidden" became "may cover". Meta's own pages say "roughly", and the mock screens are generic.)*
+7. **Footer:**
+   - "Sizes from Meta's Ads Guide:", then links to the four Meta Ads Guide pages, then "Sizes last checked: 5 Dec 2026". These are in the HTML itself (see Formats).
    - "Not affiliated with Meta."
-   - "Free, no signup, no watermark."
-   - "Made by MyPlaybookClub", linking to https://myplaybookclub.com. The link opens in a new tab so the user doesn't lose their work. *(New-tab behaviour is my call.)*
+   - "Free, no sign-up, no watermark."
    - One line of disclosure: "We count page visits with Vercel Web Analytics (no cookies). Your photos are never sent anywhere." *(My call: be open about the one thing that is sent.)*
+   - "Sample photo by Mich Graphics on Pexels", linking to the photographer and the photo.
+   - "Made by MyPlaybookClub", linking to https://myplaybookclub.com.
+   - "Privacy", "Terms" and "Source code on GitHub" (https://github.com/stallonesam/ad-size-kit).
+   - Every footer link opens in a new tab, so the user doesn't lose their work. *(New-tab behaviour is my call.)*
+
+### Privacy and Terms pages
+
+`privacy.html` and `terms.html` are short, plain-English, static pages. They run no script, so no analytics either. They are built as extra pages and get the same Content-Security-Policy. Each shows "Last updated: <date>". The wording is the owner's, and the pages are its source of truth.
+
+- **Privacy:**
+  - Photos are processed in the browser and never uploaded.
+  - Share sends the image only to the app the user picks.
+  - Vercel Web Analytics counts visits without cookies and can't follow anyone across websites or from day to day.
+  - Vercel handles IP addresses to deliver the site.
+  - No account, no email collection, no ad pixels, no ads.
+  - Questions go to hello@myplaybookclub.com.
+- **Terms:**
+  - Free and "as is", with no warranty (MIT license).
+  - The user must have the rights to their photos.
+  - No guarantee that Meta approves an ad or how it performs; Meta can change sizes.
+  - Independent of Meta, with the trademark notice for Meta, Facebook, Instagram and WhatsApp.
+- **License:** MIT, in the name of MyPlaybookClub (`LICENSE`). The sample photo is under the Pexels License, not MIT.
+
+### Look
+
+The owner asked for a premium, rich look. The specifics are the builder's call (5 Dec 2026):
+
+- **Colours:** near-black background, a champagne-gold accent, and a faint grid and glow at the top. Gold avoids every platform's brand colours: Facebook and Meta blue, Instagram's purple, pink and orange, and WhatsApp green.
+- **Fonts:** the device's own fonts only. Web fonts would mean a request to another site, which the Content-Security-Policy blocks and the privacy promise rules out. "Nothing cut off." is set in the device's italic serif, in gold.
+- **Icons:** original, simple SVG icons. No emoji, and no platform logos or trademarked icons.
+- **Accessibility:** touch targets at least 44 px, visible gold focus rings, and text contrast of at least 4.5:1.
+- **Motion:** short (a rise on load and when the results appear), and off when the device asks for reduced motion.
+- **Safe-zone bands:** the 9:16 overlay's red-tinted bands are unchanged, so "shaded" in the copy still matches what the user sees.
 
 ### Privacy enforcement
 
@@ -228,10 +306,12 @@ Single page, mobile first:
     - In development the package would load a debug script from `va.vercel-scripts.com`. Not calling it in dev means no outside request ever happens, in any mode.
   - Never call `track()`, so there are no custom events and nothing about the photo, the choices made or the downloads is sent.
   - The page URL carries no user data: no query strings and no hash state.
+- **No cookies** (checked 5 Dec 2026). Neither the site nor Vercel's analytics script sets one. The script writes to `localStorage` only when a user ID is set, which the app never does.
 - **No other network requests at runtime** beyond loading the site's own files:
   - no other analytics
   - no external fonts or CDNs
   - all libraries bundled
+  - the sample photo is one of the site's own files
 - **The production build adds a Content-Security-Policy** that blocks everything else:
   - `default-src 'self'`
   - `script-src 'self'`
@@ -252,6 +332,7 @@ Single page, mobile first:
   - Soft-image factor and threshold, in both modes.
   - File and zip names, including stripping unsafe characters and the `photo` fallback.
   - The WhatsApp format follows the 9:16 framing.
+  - The four Meta source links and the "Sizes last checked" date are written into `index.html` at build time, in the place the page marks for them.
 - **CI:** `.github/workflows/ci.yml` runs on push and pull request, on all branches:
   1. `npm ci`
   2. type-check (`tsc --noEmit`)
@@ -263,6 +344,7 @@ Single page, mobile first:
   - a desktop browser
   - mobile emulation in Chrome devtools
   - at least one very large photo, one small photo, a landscape, a portrait and a transparent PNG
+  - the sample photo, and the Privacy and Terms pages
 - **Real phones.** The builder has no real devices, so emulation can't prove the memory, canvas-size, blur or Share-sheet behaviour. *(Builder-check call.)*
   - Set the decode and canvas size caps conservatively: no canvas over about 16 MP, and never hold more than one full-size decoded copy at a time.
   - The plan ends with a short checklist the owner runs on a mid-range Android phone (Chrome) and an iPhone (Safari):
@@ -275,7 +357,8 @@ Single page, mobile first:
 
 ## Left to the builder
 
-- Visual styling, spacing, colours and exact copy. Keep the copy plain and short, for non-designers.
+- Visual styling, spacing and colours, within the brief in Look.
+- Copy the owner hasn't given. Keep it plain and short, for non-designers.
 - File and module layout.
 - The working-copy and export-decode size caps, within the constraints above.
 - The zip library, the blur strength, and the darkening amount.
