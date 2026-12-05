@@ -219,7 +219,7 @@ Single page, mobile first. The tool comes first: on a phone, both photo buttons 
 
 1. **Header:** the name "Ad Size Kit" with a small original mark (two overlapping frames, no platform logos), and a "How it works" link to that section.
 2. **Hero:**
-   - Headline: "Don't let auto-crop cut off your product." with, on its own line in gold, "One photo. See each size before you spend." *(Replaced "One photo. Every size you need. Nothing cut off." on 5 Dec 2026: the owner asked for a headline with a stronger hook and a benefit; the wording is the builder's. Not tested for conversion.)*
+   - Headline: "Don't let auto-crop cut off your product." with, on its own line in gold, "One photo. See each size before you spend." *(Replaced the owner's first headline on 5 Dec 2026: the owner asked for a headline with a stronger hook and a benefit; the wording is the builder's. Not tested for conversion.)*
    - Subline: "Ad-ready images for Facebook and Instagram Feed, Stories, Reels and WhatsApp Status in seconds. Free, no sign-up, no watermark."
    - The headline is advice, not a guarantee. Behind it: each preview shows what its file contains, the files have the exact ratios, and Fit keeps the whole photo. Advantage+ enhancements can still crop, which the checklist covers.
 3. **Before a photo is chosen:**
@@ -291,7 +291,7 @@ Single page, mobile first. The tool comes first: on a phone, both photo buttons 
 
 - **Tab icon:** the header's gold two-frames mark on a dark rounded square (`public/favicon.svg`, with `favicon.ico` as a fallback).
 - **Home screen:** `public/apple-touch-icon.png`, 180×180, opaque and square (iOS rounds it), labelled "Ad Size Kit".
-- **Link preview:** `public/og-image.png`, 1200×630, dark and gold, reading "Ad Size Kit" and "One photo. Every size you need. Nothing cut off." (the owner's wording, 5 Dec 2026; it differs from the hero headline). Open Graph and Twitter card tags are on the home page, with absolute addresses on `ad-size-kit.vercel.app`: change them if the domain changes.
+- **Link preview:** `public/og-image.png`, 1200×630, dark and gold, reading "Ad Size Kit" and "Don't let auto-crop cut off your product.", the first sentence of the hero headline (owner's decision, 6 Dec 2026). `og:title` and `twitter:title` use the same sentence. Open Graph and Twitter card tags are on the home page, with absolute addresses on `ad-size-kit.vercel.app`: change them if the domain changes.
 - The PNG and ICO files are rendered once and committed; the build doesn't generate them.
 
 ### Look

@@ -25,6 +25,14 @@ test('the home page has link preview tags with an absolute image address', () =>
   expect(index).toContain('property="og:image" content="https://ad-size-kit.vercel.app/og-image.png"');
 });
 
+test('the link preview uses the headline', () => {
+  const headline = "Don't let auto-crop cut off your product.";
+  expect(index.replace(/<[^>]+>/g, '')).toContain(headline);
+  for (const name of ['property="og:title"', 'name="twitter:title"']) expect(index).toContain(`${name} content="${headline}"`);
+  for (const name of ['property="og:image:alt"', 'name="twitter:image:alt"']) expect(index).toContain(`${name} content="Ad Size Kit. ${headline}"`);
+  for (const page of [index, privacy, terms]) expect(page).not.toMatch(/every size you need/i);
+});
+
 test('image sizes', () => {
   expect(pngSize(touchIcon)).toEqual([180, 180]);
   expect(pngSize(ogImage)).toEqual([1200, 630]);
