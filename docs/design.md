@@ -252,13 +252,13 @@ Single page, mobile first. The tool comes first: on a phone, both photo buttons 
    - "Free" tools add a watermark or make you sign up.
 
    **Ad Size Kit fixes that:**
-   - Every size from one photo, in seconds.
+   - Feed, Stories, Reels and Status sizes from one photo, in seconds.
    - Safe zones show what buttons and captions may cover.
    - Free. No sign-up. No watermark.
    - Private: your photo never leaves your device.
    - Open source: anyone can check the code on GitHub (linked).
 
-   *(Changed under the claims rule: the owner's "Safe zones show exactly what will be hidden" became "may cover". Meta's own pages say "roughly", and the mock screens are generic.)*
+   *(Changed under the claims rule: the first line now names the sizes, because the tool makes no square or landscape files (owner's wording, 6 Dec 2026). And the owner's "Safe zones show exactly what will be hidden" became "may cover". Meta's own pages say "roughly", and the mock screens are generic.)*
 7. **Footer:**
    - "Sizes from Meta's Ads Guide:", then links to the four Meta Ads Guide pages, then "Sizes last checked: 5 Dec 2026". These are in the HTML itself (see Formats).
    - "Not affiliated with Meta."
