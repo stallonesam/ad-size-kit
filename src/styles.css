@@ -110,6 +110,14 @@ button.primary:hover:not(:disabled) { background: var(--gold-fill); filter: brig
   text-wrap: balance;
 }
 .hero h1 em {
+  display: block;
+  width: fit-content;
+  max-width: 100%;
+  margin: 0.2em auto -0.18em;
+  padding-bottom: 0.18em; /* room for descenders: the gold fill stops at the box edge */
+  font-size: 0.74em;
+  line-height: 1.15;
+  text-wrap: balance;
   font-family: var(--serif);
   font-style: italic;
   font-weight: 500;
@@ -127,7 +135,7 @@ button.primary:hover:not(:disabled) { background: var(--gold-fill); filter: brig
   max-width: 36em;
   color: var(--ink-soft);
   font-size: clamp(1rem, 2.6vw, 1.18rem);
-  text-wrap: pretty;
+  text-wrap: balance;
 }
 
 /* Picker */
@@ -176,7 +184,10 @@ button.primary:hover:not(:disabled) { background: var(--gold-fill); filter: brig
   line-height: 1.5;
 }
 .safety .icon { color: var(--gold); margin-top: 0.1em; }
-.drop-hint { color: var(--muted); font-size: 0.9rem; }
+.drop-hint { display: none; color: var(--muted); font-size: 0.9rem; margin-top: -4px; }
+/* Only where there is a mouse or trackpad: you cannot drag a file in on a touch screen */
+@media (hover: hover) and (pointer: fine) { .drop-hint { display: block; } }
+.nowrap { white-space: nowrap; }
 .status:empty { display: none; }
 .status { display: inline-flex; align-items: center; gap: 10px; color: var(--ink-soft); }
 .status::before { content: ''; width: 16px; height: 16px; flex: none; border-radius: 50%; border: 2px solid rgba(226, 180, 92, 0.25); border-top-color: var(--gold); animation: spin 0.8s linear infinite; }

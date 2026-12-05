@@ -219,13 +219,13 @@ Single page, mobile first. The tool comes first: on a phone, both photo buttons 
 
 1. **Header:** the name "Ad Size Kit" with a small original mark (two overlapping frames, no platform logos), and a "How it works" link to that section.
 2. **Hero:**
-   - Headline: "One photo. Every size you need. Nothing cut off."
+   - Headline: "Don't let auto-crop cut off your product." with, on its own line in gold, "One photo. See each size before you spend." *(Replaced "One photo. Every size you need. Nothing cut off." on 5 Dec 2026: the owner asked for a headline with a stronger hook and a benefit; the wording is the builder's. Not tested for conversion.)*
    - Subline: "Ad-ready images for Facebook and Instagram Feed, Stories, Reels and WhatsApp Status in seconds. Free, no sign-up, no watermark."
-   - "Nothing cut off" holds in the sense that matters: each preview shows exactly what its file contains, Meta doesn't re-crop a file at the exact ratio, and Fit keeps the whole photo. Crop does trim the photo's edges, and Advantage+ enhancements can still crop, which the checklist covers.
+   - The headline is advice, not a guarantee. Behind it: each preview shows what its file contains, the files have the exact ratios, and Fit keeps the whole photo. Advantage+ enhancements can still crop, which the checklist covers.
 3. **Before a photo is chosen:**
    - A large "Choose a photo" button, with "Try a sample photo" next to it.
    - Right under them, with a small lock icon: "Private by design: your photo is processed on your device and never uploaded. No sign-up. No cookies." This replaces the old header line "Your photos never leave this device." "Never uploaded" is about the photo; page views are still counted, and the footer and Privacy page say so.
-   - On desktop, "or drop it here". On wider screens, three small outlines of the output shapes sit above the buttons.
+   - "or drop it here" directly under the buttons, above the privacy line, shown only with a mouse or trackpad (not on touch screens). On wider screens, three small outlines of the output shapes sit above the buttons.
 4. **After a photo is chosen:**
    - **Cards:** stacked on phones, side by side on desktop, in the order Feed 4:5, Stories & Reels 9:16, WhatsApp Status.
    - **Feed and Stories & Reels cards:** Crop / Fit switch, preview, soft warning when needed, Download and Share. The 9:16 card also has the view switch.
@@ -292,7 +292,7 @@ Single page, mobile first. The tool comes first: on a phone, both photo buttons 
 The owner asked for a premium, rich look. The specifics are the builder's call (5 Dec 2026):
 
 - **Colours:** near-black background, a champagne-gold accent, and a faint grid and glow at the top. Gold avoids every platform's brand colours: Facebook and Meta blue, Instagram's purple, pink and orange, and WhatsApp green.
-- **Fonts:** the device's own fonts only. Web fonts would mean a request to another site, which the Content-Security-Policy blocks and the privacy promise rules out. "Nothing cut off." is set in the device's italic serif, in gold.
+- **Fonts:** the device's own fonts only. Web fonts would mean a request to another site, which the Content-Security-Policy blocks and the privacy promise rules out. The second line of the headline is set in the device's italic serif, in gold.
 - **Icons:** original, simple SVG icons. No emoji, and no platform logos or trademarked icons.
 - **Accessibility:** touch targets at least 44 px, visible gold focus rings, and text contrast of at least 4.5:1.
 - **Motion:** short (a rise on load and when the results appear), and off when the device asks for reduced motion.
