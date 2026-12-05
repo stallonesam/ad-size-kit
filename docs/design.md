@@ -287,6 +287,13 @@ Single page, mobile first. The tool comes first: on a phone, both photo buttons 
   - Independent of Meta, with the trademark notice for Meta, Facebook, Instagram and WhatsApp.
 - **License:** MIT, in the name of MyPlaybookClub (`LICENSE`). The sample photo is under the Pexels License, not MIT.
 
+### Icons and link preview
+
+- **Tab icon:** the header's gold two-frames mark on a dark rounded square (`public/favicon.svg`, with `favicon.ico` as a fallback).
+- **Home screen:** `public/apple-touch-icon.png`, 180×180, opaque and square (iOS rounds it), labelled "Ad Size Kit".
+- **Link preview:** `public/og-image.png`, 1200×630, dark and gold, reading "Ad Size Kit" and "One photo. Every size you need. Nothing cut off." (the owner's wording, 5 Dec 2026; it differs from the hero headline). Open Graph and Twitter card tags are on the home page, with absolute addresses on `ad-size-kit.vercel.app`: change them if the domain changes.
+- The PNG and ICO files are rendered once and committed; the build doesn't generate them.
+
 ### Look
 
 The owner asked for a premium, rich look. The specifics are the builder's call (5 Dec 2026):
