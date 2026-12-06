@@ -189,7 +189,7 @@ The 9:16 card has one view switch with four views: **Safe zone** (default), **St
 - For each format, compute the upscale factor: output pixels divided by the source pixels that cover them.
   - In Crop mode: output width ÷ crop width, counted in the pixels the export keeps.
   - In Fit mode: drawn image width ÷ the photo's width in those pixels.
-- If the factor is **above 1.34**, show the warning on that card: "This photo is small for this size and may look soft on phones. Use a larger original if you have one." Also show the numbers, for example "Photo area: 960 px wide · needs about 1080". The 1.34 threshold means the source has fewer than about 75% of the output pixels, which is the point where softness shows on a phone; a 1080-wide source for a 1440 output is fine.
+- If the factor is **above 1.34**, show the warning on that card: "This photo may look soft at this size." *(Changed 6 Dec 2026. The old wording, "This photo is small for this size ... Use a larger original if you have one", was wrong for a huge wide photo, which is shrunk when it loads, where a larger original does not help.)* Also show the numbers, for example "Photo area: 960 px wide · needs about 1080". The 1.34 threshold means the source has fewer than about 75% of the output pixels, which is the point where softness shows on a phone; a 1080-wide source for a 1440 output is fine.
 - "Pixels the export keeps" means the original size times the load-time scale (`exportScale`). That scale is 1 or just enough for the largest output, so it rarely matters, but a photo over 16 megapixels is shrunk when it loads, and a very wide one can then be enlarged more than its original size suggests. *(Fixed 6 Dec 2026: a 20000×3000 photo was enlarged about 1.65× on 9:16 with no warning. The numbers shown are the kept pixels, and a test covers it.)* Never use the browser's smaller preview copy for this.
 - The warning never blocks the download.
 
@@ -298,6 +298,15 @@ Single page, mobile first. The tool comes first: on a phone, both photo buttons 
 - **Home screen:** `public/apple-touch-icon.png`, 180×180, opaque and square (iOS rounds it), labelled "Ad Size Kit".
 - **Link preview:** `public/og-image.png`, 1200×630, dark and gold, reading "Ad Size Kit" and "Don't let auto-crop cut off your product.", the first sentence of the hero headline (owner's decision, 6 Dec 2026). `og:title` and `twitter:title` use the same sentence. Open Graph and Twitter card tags are on the home page, with absolute addresses on `ad-size-kit.vercel.app`: change them if the domain changes.
 - The PNG and ICO files are rendered once and committed; the build doesn't generate them.
+
+### Demo GIFs and README
+
+- **Demo GIFs:** `docs/demo.gif` (1280×900, 11.8 s, 3.6 MB) and `docs/demo-phone.gif` (390×844, 9.8 s, 3.6 MB), both under the 5 MB limit. Recorded on 6 Dec 2026 from the production build with Playwright, using only the bundled sample photo (no other photos or brands).
+  - Desktop: click "Try a sample photo", show the three previews, drag the Feed picture once, tap Fit on Stories & Reels, click Download all.
+  - Phone: the same, but with a press-and-hold drag and a tap on Download, because Download all is hidden on phones.
+  - A cursor (desktop) or touch dot (phone) is drawn on the page, because a recording doesn't show one. The GIFs use one shared 256-colour palette with a light fixed dither.
+  - The recording script is a throwaway: it is not in the repo, and Playwright is not a dependency. Re-record if the layout changes.
+- **README:** title and hero line, the demo, a "Try it live" link, what it does, the site's privacy wording, sizes and sources (the same links, date and WhatsApp note as the footer), how it was built, how to run it, the roadmap, and the license and credits. `tests/readme.test.ts` checks the sources, date, WhatsApp note, privacy wording and links, so the README can't drift from the site. The test count in the README is written by hand: update it when the number of tests changes.
 
 ### Look
 

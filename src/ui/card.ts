@@ -99,7 +99,7 @@ export function createCard(format: FormatSpec, callbacks: CardCallbacks): CardHa
   const warningText = el(
     'p',
     undefined,
-    'This photo is small for this size and may look soft on phones. Use a larger original if you have one.',
+    'This photo may look soft at this size.',
   );
   const warningNumbers = el('p', 'warning-numbers');
   warning.append(warningText, warningNumbers);

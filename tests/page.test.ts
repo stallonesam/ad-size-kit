@@ -3,6 +3,7 @@ import page from '../index.html?raw';
 import privacy from '../privacy.html?raw';
 import terms from '../terms.html?raw';
 import phoneViews from '../src/ui/phone-views.ts?raw';
+import card from '../src/ui/card.ts?raw';
 
 test('the drop hint sits between the photo buttons and the privacy line', () => {
   const at = (needle: string) => page.indexOf(needle);
@@ -39,4 +40,10 @@ test('the safe-zone labels say "may", because Meta only says "roughly"', () => {
   expect(phoneViews).toContain('May be covered by name and progress bar');
   expect(phoneViews).toContain('May be covered by caption and button');
   expect(phoneViews).not.toContain('<span>Covered by');
+});
+
+test('the soft-photo warning is true for a small photo and for a huge wide one', () => {
+  expect(card).toContain("'This photo may look soft at this size.'");
+  expect(card).not.toContain('is small for this size');
+  expect(card).not.toContain('larger original'); // a bigger original does not help a panorama that is shrunk at load
 });
