@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'vitest';
-import { getFormat, type Rect, type Size } from '../src/formats';
+import { aspect as aspectOf, getFormat, type Rect, type Size } from '../src/formats';
 import {
   largestCrop, cropFromSuggestion, dragCrop, freeAxis, safeRect, frameLayout,
   framingFor, softInfo, exportScale, halvingSteps, type Framings, type Layout,
@@ -83,29 +83,50 @@ describe('safe area and fit', () => {
 describe('softInfo', () => {
   test('crop: 960 px wide photo for the 1440 feed file is soft', () => {
     const s = { width: 960, height: 1280 };
-    expect(softInfo(s, feed, crop(s, 0.8))).toEqual({ factor: 1.5, sourceWidth: 960, neededWidth: 1080, soft: true });
+    expect(softInfo(s, feed, crop(s, 0.8), 1)).toEqual({ factor: 1.5, sourceWidth: 960, neededWidth: 1080, soft: true });
   });
   test('crop: 1080 px wide is fine', () => {
     const s = { width: 1080, height: 1350 };
-    const info = softInfo(s, feed, crop(s, 0.8));
+    const info = softInfo(s, feed, crop(s, 0.8), 1);
     expect(info.factor).toBeCloseTo(4 / 3, 6);
     expect(info.soft).toBe(false);
   });
   test('fit: 600×600 on story-reel is soft', () => {
     const s = { width: 600, height: 600 };
-    const info = softInfo(s, story, fit(s, 9 / 16));
+    const info = softInfo(s, story, fit(s, 9 / 16), 1);
     expect(info.factor).toBeCloseTo(2.112, 6);
     expect(info).toMatchObject({ sourceWidth: 600, neededWidth: 950, soft: true });
   });
   test('fit: 1000×1000 on story-reel is fine', () => {
     const s = { width: 1000, height: 1000 };
-    expect(softInfo(s, story, fit(s, 9 / 16)).soft).toBe(false);
+    expect(softInfo(s, story, fit(s, 9 / 16), 1).soft).toBe(false);
   });
   test('whatsapp is judged against its own 1080 output', () => {
     const s = { width: 1000, height: 1500 };
-    expect(softInfo(s, story, crop(s, 9 / 16)).soft).toBe(true); // 1440 / 843.75
-    expect(softInfo(s, wa, crop(s, 9 / 16)).soft).toBe(false); // 1080 / 843.75
-    expect(softInfo(s, wa, crop(s, 9 / 16)).sourceWidth).toBe(844);
+    expect(softInfo(s, story, crop(s, 9 / 16), 1).soft).toBe(true); // 1440 / 843.75
+    expect(softInfo(s, wa, crop(s, 9 / 16), 1).soft).toBe(false); // 1080 / 843.75
+    expect(softInfo(s, wa, crop(s, 9 / 16), 1).sourceWidth).toBe(844);
+  });
+});
+
+describe('softInfo on photos shrunk at load', () => {
+  // exportScale shrinks a huge photo to the 16 MP cap, so its exports can be soft even though the original is large.
+  const wide = { width: 20000, height: 3000 };
+  test('a very wide photo is soft on 9:16 once its real pixels are counted', () => {
+    const scale = exportScale(wide);
+    const info = softInfo(wide, story, crop(wide, 9 / 16), scale);
+    expect(info.factor).toBeCloseTo(1440 / (1687.5 * scale), 6); // about 1.65
+    expect(info).toMatchObject({ sourceWidth: 871, soft: true });
+    expect(softInfo(wide, story, crop(wide, 9 / 16), 1).soft).toBe(false); // what the original alone suggests
+  });
+  test('a wide photo that is only a little enlarged gets no warning', () => {
+    const w = { width: 12000, height: 3000 };
+    const info = softInfo(w, story, crop(w, 9 / 16), exportScale(w));
+    expect(info.factor).toBeCloseTo(1.28, 2);
+    expect(info.soft).toBe(false);
+  });
+  test('an ordinary large photo is never soft', () => {
+    for (const s of [L, P]) for (const f of [feed, story, wa]) expect(softInfo(s, f, crop(s, aspectOf(f)), exportScale(s)).soft).toBe(false);
   });
 });
 

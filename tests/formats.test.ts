@@ -27,6 +27,7 @@ test('safe zone, sources and date match the spec', () => {
   expect(SOURCES.map((s) => s.url)).toEqual([
     'https://www.facebook.com/business/ads-guide/update/image/facebook-feed',
     'https://www.facebook.com/business/ads-guide/update/image/instagram-feed',
+    'https://www.facebook.com/business/ads-guide/update/image/facebook-story',
     'https://www.facebook.com/business/ads-guide/update/image/instagram-story',
     'https://www.facebook.com/business/ads-guide/update/image/instagram-reels',
   ]);

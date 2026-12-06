@@ -302,6 +302,7 @@ button.primary:hover:not(:disabled) { background: var(--gold-fill); filter: brig
 .footer-grid { display: grid; gap: 20px; }
 .footer-title { color: var(--ink-soft); font-weight: 600; }
 .sources { margin: 6px 0; padding-left: 1.2em; display: grid; gap: 4px; }
+.footer-note { margin-top: 8px; }
 .footer-notes { display: grid; gap: 6px; }
 .footer-bottom { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 4px 20px; }
 .footer-links { display: flex; flex-wrap: wrap; gap: 0 18px; }

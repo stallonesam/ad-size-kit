@@ -85,9 +85,13 @@ export function frameLayout(original: Size, format: FormatSpec, framing: Framing
   return { mode: 'fit', photo: containIn(original, box), background: coverIn(original, format.output) };
 }
 
-export function softInfo(original: Size, format: FormatSpec, framing: Framing): SoftInfo {
+/**
+ * `sourceScale` is the share of the photo's pixels the exports keep (see exportScale).
+ * A huge photo is shrunk to the canvas cap, so it can be soft even though the original is large.
+ */
+export function softInfo(original: Size, format: FormatSpec, framing: Framing, sourceScale: number): SoftInfo {
   const layout = frameLayout(original, format, framing);
-  const sourceWidth = layout.mode === 'crop' ? layout.crop.width : original.width;
+  const sourceWidth = (layout.mode === 'crop' ? layout.crop.width : original.width) * sourceScale;
   const drawn = layout.mode === 'crop' ? format.output.width : layout.photo.width;
   const factor = drawn / sourceWidth;
   return {

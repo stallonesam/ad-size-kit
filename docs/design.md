@@ -25,7 +25,7 @@ Success: a non-designer, on their phone, gets all three files from one photo in 
 6. A phone preview that shows mock Story and Reel screens on top of the 9:16 image.
 7. A short pre-launch checklist that includes "Review Advantage+ creative enhancements in Ads Manager".
 8. Show the source links to Meta's guidance and a "last checked" date in the app.
-9. No signup, no watermark, no usage limits. Images never leave the browser, and the app says so. Works well on mobile.
+9. No sign-up, no watermark, no usage limits. Images never leave the browser, and the app says so. Works well on mobile.
 10. On desktop, a **Download all** button saves all three files as one zip, with files named by placement.
 11. Automated tests for the crop and safe-zone logic, run on GitHub Actions.
 12. Keep the design doc and plan in `docs/`.
@@ -84,7 +84,7 @@ The owner approved A.
 - **Phone preview.** Story and Reel screens on top of the 9:16 preview.
 - **Checklist.** Required, and must include the Advantage+ item.
 - **Sources.** Source links and a "last checked" date in the app.
-- **Free and private.** No signup, watermark or limits. Images stay in the browser, and the app says so. Mobile-friendly.
+- **Free and private.** No sign-up, watermark or limits. Images stay in the browser, and the app says so. Mobile-friendly.
 - **Download all.** A desktop "Download all" zip, with files named by placement.
 - **Tests and docs.** Tests for crop and safe-zone logic on GitHub Actions. Docs in `docs/`, and a short README at the repo root.
 - **GitHub.** No GitHub actions by the builder beyond adding the workflow file.
@@ -112,16 +112,19 @@ Agreed in conversation, from my proposal:
 
 ## Reference figures
 
-Meta's Ads Guide, checked 4 Dec 2026. Ratio, recommended size and safe zone rechecked on 5 Dec 2026, when Instagram Feed was added:
+Meta's Ads Guide, checked 4 Dec 2026. Ratio, recommended size and safe zone rechecked on 5 Dec 2026, when Instagram Feed was added. Facebook Stories was added on 6 Dec 2026, when its page was first read; "Sizes last checked" stays 5 Dec 2026, because the other pages were not read again:
 
 | Placement | Ratio | Recommended | Minimum | Safe zone | Source |
 |---|---|---|---|---|---|
 | Facebook Feed (image) | 4:5 | 1440×1800 | 600 wide, 750 tall | none given | https://www.facebook.com/business/ads-guide/update/image/facebook-feed |
 | Instagram Feed (image) | 4:5 | 1440×1800 | 500 wide | none given | https://www.facebook.com/business/ads-guide/update/image/instagram-feed |
+| Facebook Stories (image) | 9:16 | 1440×2560 | 500 wide | 14% top, 35% bottom, 6% each side | https://www.facebook.com/business/ads-guide/update/image/facebook-story |
 | Instagram Stories (image) | 9:16 | 1440×2560 | 500 wide | 14% top, 35% bottom, 6% each side | https://www.facebook.com/business/ads-guide/update/image/instagram-story |
 | Instagram Reels (image) | 9:16 | 1440×2560 | 500 wide | 14% top, 35% bottom, 6% each side | https://www.facebook.com/business/ads-guide/update/image/instagram-reels |
 
-Facebook Feed, Instagram Stories and Instagram Reels accept JPG or PNG up to 30 MB (checked 4 Dec 2026; not checked for Instagram Feed). Meta's Stories and Reels pages say to "consider leaving roughly" the safe-zone margins free: they are guidance, not exact interface sizes.
+Facebook Feed, Instagram Stories and Instagram Reels accept JPG or PNG up to 30 MB (checked 4 Dec 2026; not checked for Instagram Feed). Facebook Stories gives the same (JPG or PNG, up to 30 MB, 500 wide minimum; checked 6 Dec 2026). Meta's Stories and Reels pages say to "consider leaving roughly" the safe-zone margins free: they are guidance, not exact interface sizes.
+
+**Facebook Reels has no page in Meta's Ads Guide that I could find** (the two likely addresses, `.../image/facebook-reels` and `.../video/facebook-reels`, returned "not found" on 6 Dec 2026). Other sites quote 1440×2560 for Reels ads but disagree on the bottom margin (20–35%), so the app uses the more cautious 35% bottom margin from Meta's Instagram Reels page. **WhatsApp Status** has no Meta page either: 1080×1920 is a standard phone size we chose, and the footer says so.
 
 ## The design
 
@@ -165,7 +168,7 @@ The `feed` file serves both Facebook and Instagram Feed: Meta gives both 4:5 at 
 
 - **Constants:** top 14%, bottom 35%, left and right 6% each, as fractions of the canvas. The safe area is what is left.
 - **A pure function returns the safe rectangle for any canvas size.** At 1440×2560 that is x 86.4 to 1353.6 and y 358.4 to 1664. The overlay and the Fit positioning both use it.
-- **The overlay** is drawn in HTML/CSS over the preview, never into the exported file. It shades the unsafe bands, outlines the safe area, and labels the bands in plain words, for example "Covered by name and progress bar" at the top and "Covered by caption and button" at the bottom.
+- **The overlay** is drawn in HTML/CSS over the preview, never into the exported file. It shades the unsafe bands, outlines the safe area, and labels the bands in plain words, for example "May be covered by name and progress bar" at the top and "May be covered by caption and button" at the bottom. *(They say "may" because Meta calls the margins "roughly".)*
 - **Hint.** In Crop mode on 9:16, show a short hint below the preview: "Product in the shaded area? Try Fit." The crop can usually only slide sideways, so Fit is the fix for a product that sits low in the photo. Fit always keeps the whole photo inside the safe area, so the hint is always true.
 
 ### Phone preview (9:16 card)
@@ -184,10 +187,10 @@ The 9:16 card has one view switch with four views: **Safe zone** (default), **St
 ### Soft-image warning
 
 - For each format, compute the upscale factor: output pixels divided by the source pixels that cover them.
-  - In Crop mode: output width ÷ crop width in the original photo.
-  - In Fit mode: drawn image width ÷ original width.
+  - In Crop mode: output width ÷ crop width, counted in the pixels the export keeps.
+  - In Fit mode: drawn image width ÷ the photo's width in those pixels.
 - If the factor is **above 1.34**, show the warning on that card: "This photo is small for this size and may look soft on phones. Use a larger original if you have one." Also show the numbers, for example "Photo area: 960 px wide · needs about 1080". The 1.34 threshold means the source has fewer than about 75% of the output pixels, which is the point where softness shows on a phone; a 1080-wide source for a 1440 output is fine.
-- Always use the **original** photo dimensions, not any downscaled working copy.
+- "Pixels the export keeps" means the original size times the load-time scale (`exportScale`). That scale is 1 or just enough for the largest output, so it rarely matters, but a photo over 16 megapixels is shrunk when it loads, and a very wide one can then be enlarged more than its original size suggests. *(Fixed 6 Dec 2026: a 20000×3000 photo was enlarged about 1.65× on 9:16 with no warning. The numbers shown are the kept pixels, and a test covers it.)* Never use the browser's smaller preview copy for this.
 - The warning never blocks the download.
 
 ### Loading the photo
@@ -210,7 +213,7 @@ The 9:16 card has one view switch with four views: **Safe zone** (default), **St
 - **Metadata.** Canvas export drops EXIF, so phone GPS data is not passed on. That is a side benefit; the app does not need to claim it.
 - **Per card:**
   - **Download** button, always available.
-  - **Share** button, shown only when `navigator.canShare({ files })` is true. This sends the file straight to WhatsApp or to Photos on iOS.
+  - **Share** button, shown only when `navigator.canShare({ files })` is true. This opens the phone's share sheet, where the user picks WhatsApp, Photos or another app.
 - **Download all (.zip)** is shown on wide screens only (CSS breakpoint around 768 px) and is hidden on phones. Zip the three JPEGs without recompressing them. Use a small zip library; fflate is the suggestion.
 
 ### Page layout
@@ -241,7 +244,7 @@ Single page, mobile first. The tool comes first: on a phone, both photo buttons 
 5. **How it works**, four short steps:
    1. Choose a photo, or try the sample.
    2. Check each size. Keep your product out of the shaded areas, where buttons and captions sit. Drag the picture, or tap Fit.
-   3. Download, or share straight to WhatsApp.
+   3. Download, or tap Share where your browser offers it and pick WhatsApp.
    4. Upload to Meta Ads Manager: 4:5 for Feed, 9:16 for Stories and Reels.
 
    *(Step 2 changed under the claims rule. The owner's draft said "Drag your product away from the shaded areas", but the 9:16 crop usually only slides sideways, so Fit is the fix for a product low in the photo, as the card's own hint says. "Shaded" matches the red-tinted bands in the Safe zone view on the Stories & Reels card.)*
@@ -255,15 +258,17 @@ Single page, mobile first. The tool comes first: on a phone, both photo buttons 
    - Feed, Stories, Reels and Status sizes from one photo, in seconds.
    - Safe zones show what buttons and captions may cover.
    - Free. No sign-up. No watermark.
-   - Private: your photo never leaves your device.
+   - Private: your photo is processed on your device and never uploaded.
    - Open source: anyone can check the code on GitHub (linked).
+
+   *(6 Dec 2026, claims rule: "never leaves your device" became "never uploaded", and "never sent anywhere" in the footer became "never uploaded", because Share sends the image to the app the user picks. The search-result description says the same. Step 3 no longer says "straight to WhatsApp": Share only appears where the browser supports it, and it opens the share sheet.)*
 
    *(Changed under the claims rule: the first line now names the sizes, because the tool makes no square or landscape files (owner's wording, 6 Dec 2026). And the owner's "Safe zones show exactly what will be hidden" became "may cover". Meta's own pages say "roughly", and the mock screens are generic.)*
 7. **Footer:**
-   - "Sizes from Meta's Ads Guide:", then links to the four Meta Ads Guide pages, then "Sizes last checked: 5 Dec 2026". These are in the HTML itself (see Formats).
+   - "Sizes from Meta's Ads Guide:", then links to the five Meta Ads Guide pages, then "Sizes last checked: 5 Dec 2026", then the note "WhatsApp Status (1080×1920) is a standard phone size we chose. Meta's pages don't list it." The links and date are in the HTML itself (see Formats).
    - "Not affiliated with Meta."
    - "Free, no sign-up, no watermark."
-   - One line of disclosure: "We count page visits with Vercel Web Analytics (no cookies). Your photos are never sent anywhere." *(My call: be open about the one thing that is sent.)*
+   - One line of disclosure: "We count page visits with Vercel Web Analytics (no cookies). Your photos are never uploaded." *(My call: be open about the one thing that is sent.)*
    - "Sample photo by Mich Graphics on Pexels", linking to the photographer and the photo.
    - "Made by MyPlaybookClub", linking to https://myplaybookclub.com.
    - "Privacy", "Terms" and "Source code on GitHub" (https://github.com/stallonesam/ad-size-kit).
@@ -339,7 +344,7 @@ The owner asked for a premium, rich look. The specifics are the builder's call (
   - Soft-image factor and threshold, in both modes.
   - File and zip names, including stripping unsafe characters and the `photo` fallback.
   - The WhatsApp format follows the 9:16 framing.
-  - The four Meta source links and the "Sizes last checked" date are written into `index.html` at build time, in the place the page marks for them.
+  - The five Meta source links and the "Sizes last checked" date are written into `index.html` at build time, in the place the page marks for them.
 - **CI:** `.github/workflows/ci.yml` runs on push and pull request, on all branches:
   1. `npm ci`
   2. type-check (`tsc --noEmit`)

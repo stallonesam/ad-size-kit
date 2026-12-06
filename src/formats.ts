@@ -84,6 +84,7 @@ export const LAST_CHECKED = '5 Dec 2026';
 export const SOURCES: readonly { label: string; url: string }[] = [
   { label: 'Facebook Feed image specs', url: 'https://www.facebook.com/business/ads-guide/update/image/facebook-feed' },
   { label: 'Instagram Feed image specs', url: 'https://www.facebook.com/business/ads-guide/update/image/instagram-feed' },
+  { label: 'Facebook Stories image specs', url: 'https://www.facebook.com/business/ads-guide/update/image/facebook-story' },
   { label: 'Instagram Stories image specs', url: 'https://www.facebook.com/business/ads-guide/update/image/instagram-story' },
   { label: 'Instagram Reels image specs', url: 'https://www.facebook.com/business/ads-guide/update/image/instagram-reels' },
 ];

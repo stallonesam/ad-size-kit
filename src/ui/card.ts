@@ -150,7 +150,7 @@ export function createCard(format: FormatSpec, callbacks: CardCallbacks): CardHa
     dragHint.hidden = !dragEnabled;
     dragHint.textContent = dragHintFor(axis, window.matchMedia('(pointer: coarse)').matches);
     fitHint.hidden = framing.mode !== 'crop';
-    const soft = softInfo(photo.original, format, framing);
+    const soft = softInfo(photo.original, format, framing, photo.sourceScale);
     warning.hidden = !soft.soft;
     warningNumbers.textContent = `Photo area: ${soft.sourceWidth} px wide · needs about ${soft.neededWidth}`;
     draw();

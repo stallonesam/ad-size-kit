@@ -999,7 +999,7 @@ Use the heading "Before you launch" and six checkboxes, which are not saved betw
 - **Sources:** a list rendered by `main.ts` from `SOURCES`. Each link uses `target="_blank" rel="noopener"`. Below it: "Last checked: " + `LAST_CHECKED`.
 - **Static lines:**
   - "Not affiliated with Meta."
-  - "Free, no signup, no watermark."
+  - "Free, no sign-up, no watermark."
   - "Made by `<a href="https://myplaybookclub.com" target="_blank" rel="noopener">MyPlaybookClub</a>`"
   - "We count page visits with Vercel Web Analytics (no cookies). Your photos are never sent anywhere."
 

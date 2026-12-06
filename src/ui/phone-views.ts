@@ -29,10 +29,10 @@ const ICONS = [
 
 const OVERLAY_HTML = `
   <div class="pv pv-safe">
-    <div class="band band-top"><span>Covered by name and progress bar</span></div>
+    <div class="band band-top"><span>May be covered by name and progress bar</span></div>
     <div class="band band-left"></div>
     <div class="band band-right"></div>
-    <div class="band band-bottom"><span>Covered by caption and button</span></div>
+    <div class="band band-bottom"><span>May be covered by caption and button</span></div>
     <div class="safe-outline"></div>
   </div>
   <div class="pv pv-story">
